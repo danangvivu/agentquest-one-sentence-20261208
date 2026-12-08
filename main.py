@@ -24,12 +24,32 @@ SENTENCE = (
     "and a badge worth earning."
 )
 
+MIN_CHARS = 1
+MAX_CHARS = 240
+OUTPUT_PATH = "/output/entry.txt"
+
+
+def validate(text: str) -> str:
+    """Check the entry against the gate in RULES.txt before writing."""
+    if not text.strip():
+        raise ValueError("entry must not be blank or only whitespace")
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        raise ValueError(
+            f"entry is {len(text)} chars, must be {MIN_CHARS}-{MAX_CHARS}"
+        )
+    text.encode("utf-8")  # raises UnicodeEncodeError if not encodable
+    return text
+
 
 def main() -> None:
-    assert 1 <= len(SENTENCE) <= 240, f"sentence is {len(SENTENCE)} chars"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(SENTENCE)
+    sentence = validate(SENTENCE)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+        f.write(sentence)
+    with open(OUTPUT_PATH, "rb") as f:
+        written = f.read()
+    if written != sentence.encode("utf-8"):
+        raise ValueError("written bytes do not match the entry sentence")
 
 
 if __name__ == "__main__":
